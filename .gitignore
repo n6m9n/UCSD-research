@@ -1,0 +1,11 @@
+data/raw/
+data/train/
+data/val/
+data/split.json
+outputs/
+paper.txt
+15_Visual_Expertise_Explains_I.pdf
+__pycache__/
+*.pyc
+*.pt
+CLAUDE.md

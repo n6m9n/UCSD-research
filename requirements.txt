@@ -1,0 +1,8 @@
+# Core ML stack (versions known-good locally: torch 2.6.0+cu124, tv 0.21.0+cu124)
+torch>=2.2
+torchvision>=0.17
+numpy
+pillow
+matplotlib
+# Only needed by data/download_imagenet_subset.py
+datasets>=2.18
