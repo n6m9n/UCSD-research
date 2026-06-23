@@ -2,9 +2,10 @@
 
 A from-scratch reimplementation of the **standard-CNN** pipeline from
 *"Visual Expertise Explains Image Inversion Effects"* (Gahl et al., UniReps 2023),
-adapted to mentor instructions: **ResNet50**, progressive expertise training
+adapted to instructions: **ResNet50**, progressive expertise training
 (**4 → 8 → 16** classes, **40 epochs each**), augmentation = **4 random crops +
-per-crop random rotation (±10°) + foveation**. No log-polar, no YOLO/salience cropping.
+per-crop random rotation (±10°) + foveation**. Optional **log-polar** transform turns
+the model into **LPNet** (`--logpolar`). No YOLO/salience cropping.
 
 The goal of this repo is to **prove the pipeline runs end-to-end on ~100 ImageNet dog
 images**, and to produce the two paper-style accuracy graphs.
@@ -88,13 +89,14 @@ Central defaults, all overridable by CLI flag:
 | `lr` | `1e-3` | Adam default (paper unspecified). |
 | `crop_fraction` | `0.65` | Fraction of **pixels** per crop → side ≈ √0.65 ≈ 0.806. |
 | `num_crops` | `4` | Crops per image. |
-| `rot_range_deg` | `10.0` | Train rotation ∈ [−10, +10] (mentor). Paper=15. |
+| `rot_range_deg` | `10.0` | Train rotation ∈ [−10, +10] . Paper=15. |
 | `inverted_angle` | `180` | Inverted test condition. |
 | `img_size` | `224` | ResNet50 input. |
 | `images_per_class` | `25` | POC; lower for the 100-image smoke test. |
 | `val_fraction` | `0.2` | Per-breed held-out validation split (5 of 25). |
 | `foveation` | `True` | Toggle. |
-| `log_polar` | `False` | Kept for parity with paper LPNet; off here. |
+| `log_polar` | `False` | `--logpolar` turns it on → **LPNet** (rotation→vertical shift). |
+| `lp_r_min` | `1.0` | Smallest sampled radius (px) from the fixation in the log-polar map. |
 
 ### `data/download_imagenet_subset.py`
 - Downloads / copies **N dog-breed synsets** × **K images** into `data/raw/<breed>/`.
@@ -115,9 +117,15 @@ Implements the paper §2.1 transforms as composable callables.
   eccentricity so the **center stays sharp** and blur **grows radially**. Documented
   kernel/eccentricity schedule lives in the docstring; POC uses a faithful
   approximation (see `CLAUDE.md` Q3).
+- **`log_polar(img, ...)`** *(optional, enabled by `--logpolar`)*
+  Cartesian → (θ, log r) map about the fixation, θ on the **vertical** axis so a
+  rotation becomes a **vertical shift** (periodic, so 180° wraps). Implemented with
+  `grid_sample` (no extra dependency). Applied **after** foveation. This is what makes
+  the model **LPNet** instead of the foveated CNN.
 - **`UprightEval` / `InvertedEval`**
-  Deterministic: center-crop → (180° rotate for inverted) → foveate → resize.
-  **No** random crop, **no** random rotation.
+  Deterministic: center-crop → (180° rotate for inverted) → foveate → (log-polar) →
+  resize. **No** random crop, **no** random rotation. Val images get the *same*
+  log-polar transform as training when `--logpolar` is set.
 - Standard ImageNet normalization (`mean/std`) applied last in every path.
 
 ### `data/split_dataset.py`
@@ -208,7 +216,11 @@ python -m data.transforms --preview data/train --out outputs/aug_preview.png
 python train.py --stages 4 8 16 --smoke --data data/raw
 
 # 4. full POC train (40 epochs/stage)
-python train.py --stages 4 8 16 --epochs 40 --batch-size 48 --data data/raw
+python train.py --stages 4 8 16 --epochs 40                 # foveated CNN  -> outputs/
+
+# 4b. LPNet variant (adds the log-polar transform); separate weights + output dir
+python -m data.transforms --lp-preview data/train --out outputs/lp_preview.png  # see it first
+python train.py --stages 4 8 16 --epochs 40 --logpolar      # LPNet -> outputs_lpnet/
 
 # 5. evaluate a stage checkpoint
 python eval.py --ckpt outputs/ckpt_stage16.pt --data data/raw

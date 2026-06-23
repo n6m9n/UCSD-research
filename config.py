@@ -55,6 +55,10 @@ class Config:
     fov_levels: int = 6                    # blur-pyramid levels
     fov_sigma_step: float = 1.2            # gaussian sigma grows sigma_step * level
 
+    # --- log-polar transform (paper §2.1; defines LPNet when on) ---
+    log_polar: bool = False                # OFF = foveated CNN; ON = LPNet
+    lp_r_min: float = 1.0                  # smallest sampled radius (pixels) from fixation
+
     # --- data / io ---
     data_root: str = "data/raw"            # full download pool (all images/breed)
     train_root: str = "data/train"         # materialized training split (visible)

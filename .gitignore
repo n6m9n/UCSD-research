@@ -3,7 +3,10 @@ data/train/
 data/val/
 data/split.json
 outputs/
+outputs_lpnet/
 paper.txt
+LPNET_COMPARISON.pdf
+LPNET_COMPARISON.md
 15_Visual_Expertise_Explains_I.pdf
 __pycache__/
 *.pyc

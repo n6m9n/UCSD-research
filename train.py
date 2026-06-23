@@ -79,8 +79,11 @@ def main():
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--lr", type=float, default=cfg.lr)
     p.add_argument("--data", default=cfg.data_root)
-    p.add_argument("--out", default=cfg.out_dir)
+    p.add_argument("--out", default=None,
+                   help="output dir (default: outputs, or outputs_lpnet with --logpolar)")
     p.add_argument("--no-foveation", action="store_true")
+    p.add_argument("--logpolar", action="store_true",
+                   help="add the log-polar transform (this makes it LPNet)")
     p.add_argument("--no-amp", action="store_true", help="disable mixed precision")
     p.add_argument("--smoke", action="store_true", help="2 epochs/stage for a quick run")
     p.add_argument("--seed", type=int, default=cfg.seed)
@@ -92,8 +95,10 @@ def main():
     cfg.num_workers = a.workers
     cfg.lr = a.lr
     cfg.data_root = a.data
-    cfg.out_dir = a.out
     cfg.foveation = not a.no_foveation
+    cfg.log_polar = a.logpolar
+    # Keep CNN and LPNet runs in separate folders so checkpoints don't collide.
+    cfg.out_dir = a.out or ("outputs_lpnet" if a.logpolar else "outputs")
     cfg.seed = a.seed
 
     set_seed(cfg.seed)
@@ -104,7 +109,8 @@ def main():
     csv_path = os.path.join(cfg.out_dir, "metrics.csv")
     print(f"device={device}  stages={cfg.stages}  epochs/stage={cfg.epochs}  "
           f"batch={cfg.batch_size}  workers={cfg.num_workers}  amp={amp}  "
-          f"foveation={cfg.foveation}")
+          f"foveation={cfg.foveation}  log_polar={cfg.log_polar}  "
+          f"model={'LPNet' if cfg.log_polar else 'CNN'}  out={cfg.out_dir}")
 
     with open(csv_path, "w", newline="") as f:
         csv.writer(f).writerow(

@@ -31,10 +31,13 @@ def main():
     p.add_argument("--ckpt", required=True)
     p.add_argument("--data", default=cfg.data_root)
     p.add_argument("--no-foveation", action="store_true")
+    p.add_argument("--logpolar", action="store_true",
+                   help="must match how the checkpoint was trained (LPNet)")
     a = p.parse_args()
 
     cfg.data_root = a.data
     cfg.foveation = not a.no_foveation
+    cfg.log_polar = a.logpolar
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     ckpt = torch.load(a.ckpt, map_location=device)
