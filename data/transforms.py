@@ -1,4 +1,4 @@
-"""Data transformations from the paper (§2.1), adapted to the mentor's instructions.
+"""Data transformations from the paper (§2.1), adapted to the project spec.
 
   * FourCropRotate : 4 random crops (~65% area, no padding), each with its own
                      random rotation in [-rot, +rot], then foveated.   (training)
