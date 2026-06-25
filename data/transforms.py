@@ -13,12 +13,25 @@ Run as a script to dump an augmentation preview grid:
 import math
 import random
 
+import numpy as np
 import torch
 import torchvision.transforms.functional as TF
 from torchvision import transforms
 from PIL import Image
 
 from config import Config, IMAGENET_MEAN, IMAGENET_STD
+from data.foveat_img import foveat_img
+
+
+def foveate_paper(pil_img: Image.Image) -> torch.Tensor:
+    """Exact SALICON foveation (data/foveat_img.foveat_img) on a PIL RGB image.
+
+    Fixation = image center. Returns a CHW float tensor in [0,1].
+    """
+    arr = np.asarray(pil_img.convert("RGB"))            # HxWx3 uint8
+    h, w = arr.shape[:2]
+    fov = foveat_img(arr, [(w / 2.0, h / 2.0)])         # fixation at the center
+    return torch.from_numpy(fov.copy()).permute(2, 0, 1).float() / 255.0
 
 
 # --------------------------------------------------------------------------- #
@@ -133,9 +146,12 @@ class FourCropRotate:
             angle = random.uniform(-self.cfg.rot_range_deg, self.cfg.rot_range_deg)
             crop = crop.rotate(angle, resample=Image.BILINEAR, expand=False)
             crop = crop.resize((self.cfg.img_size, self.cfg.img_size), Image.BILINEAR)
-            t = TF.to_tensor(crop)
-            if self.cfg.foveation:
-                t = foveate(t, self.cfg.fov_levels, self.cfg.fov_sigma_step)
+            if self.cfg.foveation and self.cfg.paper_foveation:
+                t = foveate_paper(crop)                      # exact SALICON foveat_img
+            else:
+                t = TF.to_tensor(crop)
+                if self.cfg.foveation:
+                    t = foveate(t, self.cfg.fov_levels, self.cfg.fov_sigma_step)
             if self.cfg.log_polar:
                 t = log_polar(t, r_min=self.cfg.lp_r_min)
             crops.append(self.normalize(t))
@@ -161,9 +177,12 @@ class EvalTransform:
         resize_to = int(self.cfg.img_size * 256 / 224)
         img = TF.resize(img, resize_to)                      # shorter side
         img = TF.center_crop(img, [self.cfg.img_size, self.cfg.img_size])
-        t = TF.to_tensor(img)
-        if self.cfg.foveation:
-            t = foveate(t, self.cfg.fov_levels, self.cfg.fov_sigma_step)
+        if self.cfg.foveation and self.cfg.paper_foveation:
+            t = foveate_paper(img)                           # exact SALICON foveat_img
+        else:
+            t = TF.to_tensor(img)
+            if self.cfg.foveation:
+                t = foveate(t, self.cfg.fov_levels, self.cfg.fov_sigma_step)
         if self.cfg.log_polar:
             t = log_polar(t, r_min=self.cfg.lp_r_min)
         return self.normalize(t)

@@ -48,12 +48,13 @@ class Config:
     crop_fraction: float = 0.65            # ~65% of pixels per crop (no padding)
     rot_range_deg: float = 10.0            # train rotation [-10, +10] (project default; paper=15)
     inverted_angle: int = 180             # inverted test condition
-    img_size: int = 224                    # ResNet50 input
+    img_size: int = 192                    # 192/32 = 6x6 feature map -> AvgPool2d(6,1)
 
     # --- foveation (paper §2.1, SALICON / Jiang et al. 2015 style) ---
     foveation: bool = True
-    fov_levels: int = 6                    # blur-pyramid levels
-    fov_sigma_step: float = 1.2            # gaussian sigma grows sigma_step * level
+    paper_foveation: bool = True           # True = exact foveat_img (data/foveat_img.py)
+    fov_levels: int = 6                    # blur-pyramid levels (approx path only)
+    fov_sigma_step: float = 1.2            # gaussian sigma grows sigma_step * level (approx)
 
     # --- log-polar transform (paper §2.1; defines LPNet when on) ---
     log_polar: bool = False                # OFF = foveated CNN; ON = LPNet

@@ -10,6 +10,14 @@ the model into **LPNet** (`--logpolar`). No YOLO/salience cropping.
 The goal of this repo is to **prove the pipeline runs end-to-end on ~100 ImageNet dog
 images**, and to produce the two paper-style accuracy graphs.
 
+> **Branch `paper-faithful`:** this branch matches the original LPnet repo
+> (`gitlab.nrp-nautilus.io/marthagahl/lpnet`) on three points:
+> (1) **exact SALICON foveation** — `data/foveat_img.py`, ported verbatim (`cfg.paper_foveation`);
+> (2) **their pooling head** — `AvgPool2d(kernel_size=6, stride=1)`, which requires a
+> **192px input** (`img_size=192` → 6×6 feature map); (3) **their 2-FC classifier head**
+> — `fc1: 2048→1000`, `fc2: 1000→C`, with `fc2` rows **copied** on each stage expansion.
+> Optimizer/data/log-polar are unchanged from `main`.
+
 > **Status:**
 
 

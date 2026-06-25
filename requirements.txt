@@ -4,5 +4,7 @@ torchvision>=0.17
 numpy
 pillow
 matplotlib
+# Exact SALICON foveation (data/foveat_img.py) on the paper-faithful branch
+opencv-python>=4.5
 # Only needed by data/download_imagenet_subset.py
 datasets>=2.18
