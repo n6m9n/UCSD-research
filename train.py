@@ -87,6 +87,7 @@ def main():
     p.add_argument("--no-amp", action="store_true", help="disable mixed precision")
     p.add_argument("--smoke", action="store_true", help="2 epochs/stage for a quick run")
     p.add_argument("--seed", type=int, default=cfg.seed)
+    p.add_argument("--pretrained", action="store_true", help="use pretrained ResNet50 weights")
     a = p.parse_args()
 
     cfg.stages = tuple(a.stages)
@@ -124,7 +125,7 @@ def main():
     for n_classes in cfg.stages:
         classes, train_loader, up_loader, inv_loader = build_loaders(cfg, n_classes)
         if model is None:
-            model = build_resnet50(n_classes)
+            model = build_resnet50(n_classes, pretrained=a.pretrained)
         else:
             model = expand_classifier(model, n_classes)   # carry weights forward
         model = model.to(device)

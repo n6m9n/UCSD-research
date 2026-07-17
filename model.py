@@ -17,9 +17,10 @@ from torchvision import models
 class PaperResNet(nn.Module):
     """ResNet50 backbone + the reference 2-FC head."""
 
-    def __init__(self, num_classes: int):
+    def __init__(self, num_classes: int, pretrained: bool = False):
         super().__init__()
-        backbone = models.resnet50(weights=None)              # from scratch (paper)
+        weights = models.ResNet50_Weights.DEFAULT if pretrained else None
+        backbone = models.resnet50(weights=weights)
         self.features = nn.Sequential(*list(backbone.children())[:-2])
         self.avgpool = nn.AvgPool2d(kernel_size=6, stride=1, padding=0)
         self.fc1 = nn.Linear(2048, 1000)
@@ -35,8 +36,8 @@ class PaperResNet(nn.Module):
 
 
 def build_resnet50(num_classes: int, pretrained: bool = False) -> nn.Module:
-    """Build the paper-faithful model. `pretrained` is ignored (paper trains from scratch)."""
-    return PaperResNet(num_classes)
+    """Build the paper-faithful model."""
+    return PaperResNet(num_classes, pretrained=pretrained)
 
 
 def expand_classifier(model: nn.Module, new_num_classes: int) -> nn.Module:
